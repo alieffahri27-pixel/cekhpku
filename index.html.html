@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CekHPmu Hand-Drawn Sketch by WONABUT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Architects+Daughter&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        kalam: ['Kalam', 'cursive'],
+                        patrick: ['Patrick Hand', 'cursive'],
+                        architect: ['Architects Daughter', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f7f2e8;
+            background-image:
+                radial-gradient(#cbd5e1 0.75px, transparent 0.75px),
+                linear-gradient(to right, rgba(239, 68, 68, 0.12) 1px, transparent 1px);
+            background-size: 16px 16px, 100% 100%;
+            background-position: 0 0, 45px 0;
+            color: #1e293b;
+        }
+
+        .sketch-box {
+            border: 2px solid #1e293b;
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            box-shadow: 3px 4px 0px 0px #1e293b;
+            background: #fffdf9;
+        }
+
+        .sketch-box-yellow {
+            border: 2px solid #1e293b;
+            border-radius: 225px 18px 240px 15px/15px 235px 15px 245px;
+            box-shadow: 4px 5px 0px 0px #1e293b;
+            background: #fef9c3;
+        }
+
+        .sketch-btn {
+            border: 2px solid #1e293b;
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            box-shadow: 2px 3px 0px 0px #1e293b;
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+        }
+
+        .sketch-btn:hover {
+            transform: translate(-1px, -2px);
+            box-shadow: 4px 5px 0px 0px #1e293b;
+        }
+
+        .sketch-btn:active {
+            transform: translate(1px, 2px);
+            box-shadow: 1px 1px 0px 0px #1e293b;
+        }
+
+        .sketch-input {
+            border: 2px dashed #475569;
+            border-radius: 185px 15px 200px 12px/12px 190px 15px 210px;
+            background: #ffffff;
+        }
+
+        .sketch-input:focus {
+            border-style: solid;
+            border-color: #1e293b;
+            outline: none;
+            box-shadow: 2px 2px 0px 0px #1e293b;
+        }
+
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #64748b;
+            border-radius: 10px;
+            border: 2px solid #1e293b;
+        }
+    </style>
+</head>
+<body class="font-patrick min-h-screen flex flex-col antialiased selection:bg-amber-200 text-slate-800">
+
+    <header class="sticky top-0 z-30 bg-amber-50/90 backdrop-blur-sm border-b-2 border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full sketch-box flex items-center justify-center text-xl bg-amber-200 shrink-0 font-kalam font-bold">
+                    📝
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold font-kalam tracking-wide text-slate-900 leading-none">
+                        CekHPmu <span class="text-xs font-normal font-patrick px-2 py-0.5 rounded-full bg-amber-200 border border-slate-800">by WONABUT Style</span>
+                    </h1>
+                    <p class="text-xs text-slate-600 font-patrick">Pemeriksaan Fisik HP & Analisis Data Baterai iOS (pemrosesan lokal)</p>
+                </div>
+            </div>
+
+            <button id="resetAllBtn" type="button" class="sketch-btn px-4 py-1.5 text-xs font-bold font-kalam bg-rose-100 hover:bg-rose-200 text-slate-900">
+                ✏️ Reset Catatan
+            </button>
+        </div>
+    </header>
+
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-xs sketch-box-yellow px-4 py-2.5 text-xs font-kalam font-bold flex items-center gap-2" role="status">
+        <span>📌</span>
+        <span id="toastMessage">Tersalin ke clipboard.</span>
+    </div>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- 1. Pilihan Merk -->
+                <section class="sketch-box p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-slate-300 pb-2">
+                        <h2 class="text-base sm:text-lg font-bold font-kalam text-slate-900">
+                            ✏️ 1. Pilih Merk HP
+                        </h2>
+                        <span id="selectedBrandBadge" class="text-xs font-bold font-kalam px-3 py-0.5 rounded-full bg-sky-200 border border-slate-800">
+                            iPhone
+                        </span>
+                    </div>
+
+                    <div id="brandButtonsContainer" class="flex flex-wrap gap-2 pt-1"></div>
+                </section>
+
+                <!-- 2. Kode Dial -->
+                <section class="sketch-box p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 border-b-2 border-dashed border-slate-300 pb-2">
+                        <h2 class="text-base sm:text-lg font-bold font-kalam text-slate-900">
+                            🔍 2. Kode Dial Rahasia
+                        </h2>
+                        <button id="copyDialBtn" type="button" class="sketch-btn px-3 py-1 text-xs font-bold font-kalam bg-amber-200 hover:bg-amber-300">
+                            📋 Copas Kode
+                        </button>
+                    </div>
+
+                    <div class="bg-amber-50/70 border-2 border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-bold font-kalam text-slate-500 uppercase tracking-wider">Kode Tes Hardware:</span>
+                            <div id="dialCodeDisplay" class="text-xl font-bold font-kalam text-blue-700">*#06#</div>
+                        </div>
+                        <p id="dialNoteDisplay" class="text-xs text-slate-700 sm:max-w-xs"></p>
+                    </div>
+
+                    <div class="bg-rose-50 border-2 border-dashed border-rose-300 rounded-xl p-3 text-xs">
+                        <span class="font-bold font-kalam text-rose-800 block mb-0.5">⚠️ Titik Rawan Merk Ini:</span>
+                        <p id="brandTipDisplay" class="text-slate-700"></p>
+                    </div>
+                </section>
+
+                <!-- 3. Deteksi Baterai Injeksi / Log Analytics iOS -->
+                <section class="sketch-box-yellow p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 border-b-2 border-slate-800 pb-2">
+                        <h2 class="text-base sm:text-lg font-bold font-kalam text-slate-900 flex items-center gap-1.5">
+                            🔋 <span>Analisis Data Baterai (Log iOS)</span>
+                        </h2>
+                        <span class="text-[10px] font-bold font-kalam px-2 py-0.5 rounded-full bg-purple-200 border border-slate-800">
+                            Analisis Data Baterai
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="declaredBhInput" class="block text-xs font-bold font-kalam text-slate-800 mb-1">
+                                BH Tertera di HP (%)
+                            </label>
+                            <input id="declaredBhInput" type="number" min="1" max="100" placeholder="Contoh: 88" class="sketch-input w-full px-3 py-1.5 text-xs sm:text-sm">
+                        </div>
+                        <div>
+                            <label for="batteryPhysicalState" class="block text-xs font-bold font-kalam text-slate-800 mb-1">
+                                Status Fisik / Riwayat Baterai
+                            </label>
+                            <select id="batteryPhysicalState" class="sketch-input w-full px-3 py-1.5 text-xs sm:text-sm">
+                                <option value="normal">Baterai Bawaan (Normal / Tanpa Notif)</option>
+                                <option value="ganti_ori">Pernah Ganti (Genuine Apple Part)</option>
+                                <option value="unknown_part">Ada Notif "Unknown Part" / Baterai KW</option>
+                                <option value="drop_panas">Baterai Drop / HP Panas Saat Dicas</option>
+                                <option value="hamil">Baterai Kembung / Layar Terangkat</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-2 border-slate-800 rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-1">
+                            <span class="text-xs font-bold font-kalam text-slate-900">📊 Ekstrak File Analytics-YYYY-MM-DD (iOS)</span>
+                            <span class="text-[10px] text-slate-500">Privasi > Data Analitik</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600">
+                            Buka file log <strong>Analytics-...</strong> di iPhone, lalu paste isinya atau upload filenya untuk membaca <strong>Cycle Count</strong> dan data kapasitas jika tersedia. Data ini bukan penentu pasti BH atau bukti baterai dimanipulasi.
+                        </p>
+
+                        <input id="logFileInput" type="file" accept=".txt,.json,.log,.ips,text/*" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-2 file:border-slate-800 file:text-xs file:font-bold file:font-kalam file:bg-amber-100 hover:file:bg-amber-200 cursor-pointer">
+
+                        <textarea id="logTextarea" rows="2" placeholder="Atau tempel (paste) isi teks Analytics di sini..." class="sketch-input w-full p-2 text-xs font-mono"></textarea>
+
+                        <button id="parseLogBtn" type="button" class="sketch-btn w-full py-1.5 text-xs font-bold font-kalam bg-purple-200 hover:bg-purple-300 text-slate-900">
+                            🔎 Baca Data Siklus & Kapasitas
+                        </button>
+                    </div>
+
+                    <div id="logResultBox" class="rounded-xl p-3 border-2 border-slate-800 bg-white space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="logResultStatusTitle" class="text-xs font-bold font-kalam">Ringkasan Pembacaan Data Baterai</span>
+                            <span id="logResultBadge" class="text-[10px] font-bold font-kalam px-2 py-0.5 rounded-full border border-slate-800 bg-amber-100">Menunggu Log</span>
+                        </div>
+
+                        <div class="divide-y divide-dashed divide-slate-300 text-xs font-kalam">
+                            <div class="py-1 flex justify-between gap-2">
+                                <span class="text-slate-600">BH Pengaturan:</span>
+                                <span id="resSettingsBh" class="font-bold text-slate-900">-</span>
+                            </div>
+                            <div class="py-1 flex justify-between gap-2">
+                                <span class="text-slate-600">Rasio Kapasitas dari Log:</span>
+                                <span id="resCalculatedBh" class="font-bold text-blue-700">-</span>
+                            </div>
+                            <div class="py-1 flex justify-between gap-2">
+                                <span class="text-slate-600">CycleCount:</span>
+                                <span id="resCycleCount" class="font-bold text-blue-700">-</span>
+                            </div>
+                            <div class="py-1 flex justify-between gap-2">
+                                <span class="text-slate-600">Kapasitas Baterai:</span>
+                                <span id="resCapacity" class="font-bold text-blue-700">-</span>
+                            </div>
+                            <div class="py-1 flex justify-between gap-2">
+                                <span class="text-slate-600 shrink-0">Catatan Data:</span>
+                                <span id="resIndication" class="font-bold text-right text-slate-900">Masukkan log Analytics untuk membandingkan</span>
+                            </div>
+                        </div>
+
+                        <p id="logResultDesc" class="text-xs text-slate-600 leading-tight pt-1 border-t border-slate-200">
+                            Rasio kapasitas hanya dapat dihitung jika log memuat kapasitas nominal dan desain. Ini bukan pengukuran Battery Health resmi dan bukan bukti manipulasi.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- 4. Checklist Diagnostik -->
+                <section class="sketch-box p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 border-b-2 border-dashed border-slate-300 pb-2">
+                        <h2 class="text-base sm:text-lg font-bold font-kalam text-slate-900">
+                            📋 4. Checklist Pengecekan Unit
+                        </h2>
+                        <span id="checkedCountText" class="text-xs font-bold font-kalam text-blue-700">0 / 10 Poin Aman</span>
+                    </div>
+
+                    <div id="checklistContainer" class="space-y-2 pt-1"></div>
+                </section>
+            </div>
+
+            <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
+
+                <section class="sketch-box-yellow p-4 sm:p-5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold font-kalam text-slate-600 uppercase tracking-wider">Hasil Diagnostik Unit</span>
+                            <div class="flex items-baseline gap-2 mt-0.5">
+                                <span id="scorePercentDisplay" class="text-4xl font-bold font-kalam text-slate-900">0%</span>
+                                <span id="statusBadgeDisplay" class="text-xs font-bold font-kalam px-2.5 py-0.5 rounded-full border border-slate-800 bg-white">
+                                    Belum Dicek
+                                </span>
+                            </div>
+                        </div>
+                        <button id="copySummaryBtn" type="button" class="sketch-btn px-3 py-2 text-xs font-bold font-kalam bg-sky-200 hover:bg-sky-300 text-slate-900">
+                            📋 Copas Hasil
+                        </button>
+                    </div>
+
+                    <div class="w-full h-3 rounded-full bg-white border-2 border-slate-800 overflow-hidden">
+                        <div id="scoreProgressBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+
+                    <div id="verdictBox" class="rounded-xl p-3 bg-white border-2 border-slate-800 space-y-1">
+                        <div id="verdictTitle" class="text-xs font-bold font-kalam text-slate-900">Lakukan cek fisik & baterai</div>
+                        <p id="verdictDesc" class="text-xs text-slate-600 leading-snug">
+                            Centang poin checklist & isi status baterai untuk melihat tingkat kelayakan transaksi.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-bold font-kalam text-slate-700 mb-1">
+                            <span>Teks Ringkasan (Siap Kirim WA):</span>
+                        </div>
+                        <pre id="summaryPreviewText" class="sketch-input w-full p-2.5 text-[11px] leading-relaxed text-slate-800 font-mono whitespace-pre-wrap max-h-56 overflow-y-auto bg-white"></pre>
+                    </div>
+                </section>
+
+                <section class="sketch-box p-4 space-y-2 bg-amber-50/50">
+                    <h3 class="text-xs font-bold font-kalam text-slate-900 flex items-center gap-1">
+                        💡 <span>Memahami Data Baterai dan BH</span>
+                    </h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Data Analytics dapat memberi konteks tentang siklus dan kapasitas, tetapi tidak cukup untuk memastikan baterai pernah dimanipulasi. Cocokkan dengan Pengaturan, riwayat komponen, dan pemeriksaan langsung.
+                    </p>
+                    <div class="text-xs text-slate-700 font-kalam bg-white p-2 rounded-lg border border-slate-800 space-y-1">
+                        <div>📌 <strong>Catatan:</strong> Selisih data atau CycleCount tinggi hanya tanda untuk pemeriksaan lanjutan, bukan bukti baterai injeksi.</div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t-2 border-slate-800 py-3 text-center text-xs font-kalam text-slate-600">
+        CekHPmu — Hand-Drawn by WONABUT Diagnostic Tool. Data diproses di browser; Tailwind dan font online memerlukan internet.
+    </footer>
+
+    <script>
+        (function () {
+            const BRAND_DATA = {
+                "iPhone": {
+                    dial: "*#06#",
+                    dialNote: "Cek IMEI & Riwayat suku cadang di Pengaturan > Umum > Mengenai (iOS 15.2+).",
+                    tip: "Cek notifikasi komponen pada layar/baterai, kelancaran TrueTone & Face ID, serta cocokkan BH vs Log Analitik."
+                },
+                "Samsung": {
+                    dial: "*#0*#",
+                    dialNote: "Membuka menu tes hardware lengkap (layar, sentuh, getar, sensor, kamera).",
+                    tip: "Waspada layar pengganti KW tanpa fingerprint layar, celah lem backdoor terangkat, dan bayangan layar (burn-in)."
+                },
+                "Xiaomi": {
+                    dial: "*#*#6484#*#*",
+                    dialNote: "Membuka menu CIT Hardware Diagnostic Test.",
+                    tip: "Cek kuncian Akun Mi, bekas bongkaran penutup belakang, kejernihan lensa kamera, dan ketahanan baterai."
+                },
+                "OPPO": {
+                    dial: "*#899#",
+                    dialNote: "Engineer Mode untuk menguji komponen perangkat keras.",
+                    tip: "Periksa presisi frame bodi, respon sentuh sudut layar, dan keaslian pengisian daya cepat."
+                },
+                "Vivo": {
+                    dial: "*#558#",
+                    dialNote: "Factory Test Mode untuk memeriksa komponen fisik dan sistem.",
+                    tip: "Cek kerapatan casing belakang, fungsi biometrik fingerprint, dan kualitas audio speaker."
+                },
+                "Infinix": {
+                    dial: "*#06#",
+                    dialNote: "Kode standar verifikasi IMEI dan status perangkat.",
+                    tip: "Cek kekencangan port charger, stabilitas sinyal SIM, dan kejernihan layar sentuh."
+                }
+            };
+
+            const CHECKLIST_ITEMS = [
+                { id: "imei_match", title: "IMEI & Seri Cocok (*#06#)", desc: "Cocok antara sistem, bodi/slot SIM, dan dus buku.", weight: 15, isKey: true },
+                { id: "display_touch", title: "Layar Original & Sentuhan Presisi", desc: "Tidak ada shadow, garis, titik mati sentuh, atau bekas lem merembes.", weight: 15, isKey: true },
+                { id: "body_seal", title: "Bodi & Presisi Celah Rapat", desc: "Tidak bekas dicongkel paksa, bodi tidak melengkung atau kembung.", weight: 10, isKey: true },
+                { id: "battery_state", title: "Kondisi Baterai & Suhu Normal", desc: "Baterai tidak drop meloncat, HP tidak panas berlebih saat idle/cas.", weight: 10, isKey: false },
+                { id: "cameras_focus", title: "Kamera Jernih & Fokus Cepat", desc: "Kamera utama & selfie bersih tanpa bintik jamur/debu dalam.", weight: 10, isKey: false },
+                { id: "biometric_sensor", title: "Sensor Biometrik & Rotasi Jalan", desc: "Fingerprint / Face ID dan sensor panggilan berfungsi instan.", weight: 10, isKey: false },
+                { id: "signal_sim_wifi", title: "Sinyal SIM & WiFi / Bluetooth Stabil", desc: "Kartu SIM terbaca, sinyal internet lancar tanpa harus pancing WiFi.", weight: 10, isKey: false },
+                { id: "audio_mic_speaker", title: "Speaker & Mikrofon Jernih", desc: "Suara telepon & musik kencang tanpa pecah atau serak.", weight: 7, isKey: false },
+                { id: "charging_port", title: "Port Charger & Tombol Fisik Responsif", desc: "Pengisian stabil, port rapat, tombol power/volume empuk.", weight: 6, isKey: false },
+                { id: "account_unlocked", title: "Akun Terlepas & Siap Reset", desc: "iCloud / Google Account / Mi Account sudah keluar sepenuhnya.", weight: 7, isKey: true }
+            ];
+
+            const state = {
+                brand: "iPhone",
+                checks: {},
+                logData: {
+                    parsed: false,
+                    cycleCount: null,
+                    nominalCapacity: null,
+                    designCapacity: null,
+                    calculatedBh: null,
+                    needsReview: false,
+                    indicationText: "Masukkan log Analytics untuk membandingkan",
+                    detailDesc: "Rasio kapasitas hanya dapat dihitung jika log memuat kapasitas nominal dan desain. Ini bukan pengukuran Battery Health resmi dan bukan bukti manipulasi."
+                }
+            };
+
+            CHECKLIST_ITEMS.forEach(item => { state.checks[item.id] = null; });
+
+            function showToast(msg) {
+                const banner = document.getElementById("toastBanner");
+                const msgEl = document.getElementById("toastMessage");
+                if (!banner || !msgEl) return;
+                msgEl.textContent = msg;
+                banner.classList.remove("hidden");
+                clearTimeout(window.__toastTimer);
+                window.__toastTimer = setTimeout(() => banner.classList.add("hidden"), 2600);
+            }
+
+            async function copyTextToClipboard(text, msg) {
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(text);
+                    } else {
+                        const ta = document.createElement("textarea");
+                        ta.value = text;
+                        ta.setAttribute("readonly", "");
+                        ta.style.position = "fixed";
+                        ta.style.left = "-9999px";
+                        document.body.appendChild(ta);
+                        ta.select();
+                        const copied = document.execCommand("copy");
+                        document.body.removeChild(ta);
+                        if (!copied) throw new Error("Clipboard tidak tersedia");
+                    }
+                    showToast(msg || "Tersalin.");
+                } catch (error) {
+                    showToast("Gagal menyalin. Pilih dan salin teks secara manual.");
+                    console.error("Gagal menyalin teks:", error);
+                }
+            }
+
+            function renderBrands() {
+                const container = document.getElementById("brandButtonsContainer");
+                if (!container) return;
+                container.innerHTML = "";
+                Object.keys(BRAND_DATA).forEach(b => {
+                    const isSel = state.brand === b;
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.textContent = b;
+                    btn.className = isSel
+                        ? "sketch-btn px-3 py-1 text-xs font-bold font-kalam bg-amber-300 text-slate-900"
+                        : "sketch-btn px-3 py-1 text-xs font-semibold font-kalam bg-white hover:bg-slate-100 text-slate-700";
+                    btn.addEventListener("click", () => {
+                        state.brand = b;
+                        renderBrands();
+                        renderBrandInfo();
+                        updateEvaluation();
+                    });
+                    container.appendChild(btn);
+                });
+            }
+
+            function renderBrandInfo() {
+                const info = BRAND_DATA[state.brand] || BRAND_DATA["iPhone"];
+                document.getElementById("selectedBrandBadge").textContent = state.brand;
+                document.getElementById("dialCodeDisplay").textContent = info.dial;
+                document.getElementById("dialNoteDisplay").textContent = info.dialNote;
+                document.getElementById("brandTipDisplay").textContent = info.tip;
+            }
+
+            function renderChecklist() {
+                const container = document.getElementById("checklistContainer");
+                if (!container) return;
+                container.innerHTML = "";
+
+                CHECKLIST_ITEMS.forEach((item, index) => {
+                    const val = state.checks[item.id];
+                    const row = document.createElement("div");
+                    row.className = "bg-white border-2 border-slate-800 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+
+                    const info = document.createElement("div");
+                    info.className = "min-w-0 flex-1";
+                    info.innerHTML = `
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs sm:text-sm font-bold font-kalam text-slate-900">${index + 1}. ${item.title}</span>
+                            ${item.isKey ? '<span class="text-[10px] font-bold font-kalam px-1.5 py-0.5 rounded bg-cyan-100 border border-slate-800">Kunci</span>' : ""}
+                        </div>
+                        <p class="text-xs text-slate-600 mt-0.5">${item.desc}</p>
+                    `;
+
+                    const actions = document.createElement("div");
+                    actions.className = "flex items-center gap-2 shrink-0";
+
+                    const okBtn = document.createElement("button");
+                    okBtn.type = "button";
+                    okBtn.textContent = "✓ Aman";
+                    okBtn.className = val === "ok"
+                        ? "sketch-btn px-2.5 py-1 text-xs font-bold font-kalam bg-emerald-300 text-slate-900"
+                        : "sketch-btn px-2.5 py-1 text-xs font-semibold font-kalam bg-slate-50 hover:bg-slate-100 text-slate-700";
+                    okBtn.addEventListener("click", () => {
+                        state.checks[item.id] = val === "ok" ? null : "ok";
+                        renderChecklist();
+                        updateEvaluation();
+                    });
+
+                    const issueBtn = document.createElement("button");
+                    issueBtn.type = "button";
+                    issueBtn.textContent = "✗ Minus";
+                    issueBtn.className = val === "issue"
+                        ? "sketch-btn px-2.5 py-1 text-xs font-bold font-kalam bg-rose-300 text-slate-900"
+                        : "sketch-btn px-2.5 py-1 text-xs font-semibold font-kalam bg-slate-50 hover:bg-slate-100 text-slate-700";
+                    issueBtn.addEventListener("click", () => {
+                        state.checks[item.id] = val === "issue" ? null : "issue";
+                        renderChecklist();
+                        updateEvaluation();
+                    });
+
+                    actions.appendChild(okBtn);
+                    actions.appendChild(issueBtn);
+                    row.appendChild(info);
+                    row.appendChild(actions);
+                    container.appendChild(row);
+                });
+            }
+
+            function extractNumber(rawText, patterns) {
+                for (const re of patterns) {
+                    const m = rawText.match(re);
+                    if (m && m[1]) {
+                        const n = parseFloat(m[1].replace(/,/g, ""));
+                        if (!Number.isNaN(n)) return n;
+                    }
+                }
+                return null;
+            }
+
+            function parseAnalyticsLogText(rawText) {
+                const declaredRaw = parseInt(document.getElementById("declaredBhInput").value, 10);
+                const declaredBh = (!Number.isNaN(declaredRaw) && declaredRaw >= 1 && declaredRaw <= 100) ? declaredRaw : null;
+
+                if (!rawText || rawText.trim().length < 10) {
+                    state.logData.parsed = false;
+                    state.logData.cycleCount = null;
+                    state.logData.nominalCapacity = null;
+                    state.logData.designCapacity = null;
+                    state.logData.calculatedBh = null;
+                    state.logData.needsReview = false;
+                    state.logData.indicationText = declaredBh !== null
+                        ? "Belum ada log Analytics untuk dibandingkan"
+                        : "Masukkan log Analytics untuk membandingkan";
+                    state.logData.detailDesc = "Rasio kapasitas hanya dapat dihitung jika log memuat kapasitas nominal dan desain. Ini bukan pengukuran Battery Health resmi dan bukan bukti manipulasi.";
+                    renderLogResults();
+                    updateEvaluation();
+                    return;
+                }
+
+                const cycleCount = extractNumber(rawText, [
+                    /"CycleCount"\s*:\s*(\d+)/i,
+                    /<key>CycleCount<\/key>\s*<integer>(\d+)<\/integer>/i,
+                    /CycleCount\s*[:=]\s*(\d+)/i
+                ]);
+
+                const nominalCapacity = extractNumber(rawText, [
+                    /"NominalChargeCapacity"\s*:\s*(\d+(?:\.\d+)?)/i,
+                    /<key>NominalChargeCapacity<\/key>\s*<integer>(\d+(?:\.\d+)?)<\/integer>/i,
+                    /NominalChargeCapacity\s*[:=]\s*(\d+(?:\.\d+)?)/i,
+                    /<key>NominalChargeCapacity<\/key>\s*<real>(\d+(?:\.\d+)?)<\/real>/i
+                ]);
+
+                const designCapacity = extractNumber(rawText, [
+                    /"DesignCapacity"\s*:\s*(\d+(?:\.\d+)?)/i,
+                    /<key>DesignCapacity<\/key>\s*<(?:integer|real)>(\d+(?:\.\d+)?)<\/(?:integer|real)>/i,
+                    /DesignCapacity\s*[:=]\s*(\d+(?:\.\d+)?)/i
+                ]);
+
+                if (cycleCount === null && nominalCapacity === null && designCapacity === null) {
+                    state.logData.parsed = false;
+                    state.logData.cycleCount = null;
+                    state.logData.nominalCapacity = null;
+                    state.logData.designCapacity = null;
+                    state.logData.calculatedBh = null;
+                    state.logData.needsReview = false;
+                    state.logData.indicationText = "Field baterai yang dikenali tidak ditemukan";
+                    state.logData.detailDesc = "Pastikan file yang dipilih adalah log Analytics iPhone yang memuat CycleCount, NominalChargeCapacity, atau DesignCapacity.";
+                    renderLogResults();
+                    updateEvaluation();
+                    showToast("Field baterai yang dikenali tidak ditemukan pada log.");
+                    return;
+                }
+
+                state.logData.parsed = true;
+                state.logData.cycleCount = cycleCount !== null ? Math.round(cycleCount) : null;
+                state.logData.nominalCapacity = nominalCapacity !== null ? Math.round(nominalCapacity) : null;
+                state.logData.designCapacity = designCapacity !== null ? Math.round(designCapacity) : null;
+
+                let calcBh = null;
+                if (nominalCapacity !== null && designCapacity !== null && designCapacity > 0) {
+                    calcBh = Math.min(100, Math.max(1, Math.round((nominalCapacity / designCapacity) * 100)));
+                }
+                state.logData.calculatedBh = calcBh;
+
+                let needsReview = false;
+                let indicationText = "Data log terbaca; isi BH Pengaturan untuk membandingkan";
+                let detailDesc = "Rasio kapasitas hanya dapat dihitung jika log memuat kapasitas nominal dan desain. Ini bukan pengukuran Battery Health resmi dan bukan bukti manipulasi.";
+
+                if (declaredBh !== null) {
+                    const highCycleWithHighBh = cycleCount !== null && declaredBh >= 90 && cycleCount >= 500;
+                    const bigGap = calcBh !== null && (declaredBh - calcBh) >= 12;
+
+                    if (highCycleWithHighBh || bigGap) {
+                        needsReview = true;
+                        indicationText = "Perlu Verifikasi: Ada Data yang Tidak Selaras";
+                        detailDesc = `BH Pengaturan (${declaredBh}%) dan sebagian data log menunjukkan perbedaan yang perlu diperiksa. ${cycleCount !== null ? `CycleCount tercatat ${Math.round(cycleCount)}x. ` : ""}${calcBh !== null ? `Rasio kapasitas log sekitar ${calcBh}%. ` : ""}Ini bukan bukti baterai injeksi atau penggantian komponen.`;
+                    } else {
+                        indicationText = "Belum Ada Anomali yang Terlihat";
+                        detailDesc = "Tidak ditemukan perbedaan besar dari aturan pemeriksaan sederhana ini. Hasil ini tidak menjamin baterai asli atau bebas manipulasi; periksa riwayat komponen dan performa langsung.";
+                    }
+                }
+
+                state.logData.needsReview = needsReview;
+                state.logData.indicationText = indicationText;
+                state.logData.detailDesc = detailDesc;
+
+                renderLogResults();
+                updateEvaluation();
+            }
+
+            function renderLogResults() {
+                const declaredRaw = parseInt(document.getElementById("declaredBhInput").value, 10);
+                const declaredBh = (!Number.isNaN(declaredRaw) && declaredRaw >= 1 && declaredRaw <= 100) ? declaredRaw : null;
+
+                document.getElementById("resSettingsBh").textContent = declaredBh !== null ? `${declaredBh}%` : "Belum diisi";
+
+                if (!state.logData.parsed) {
+                    document.getElementById("resCalculatedBh").textContent = "Belum ada data log";
+                    document.getElementById("resCycleCount").textContent = "-";
+                    document.getElementById("resCapacity").textContent = "-";
+                    document.getElementById("resIndication").textContent = state.logData.indicationText;
+                    document.getElementById("logResultBadge").textContent = "Menunggu Log";
+                    document.getElementById("logResultBadge").className = "text-[10px] font-bold font-kalam px-2 py-0.5 rounded-full border border-slate-800 bg-amber-100";
+                    document.getElementById("logResultDesc").textContent = state.logData.detailDesc;
+                    return;
+                }
+
+                document.getElementById("resCalculatedBh").textContent = state.logData.calculatedBh !== null
+                    ? `~${state.logData.calculatedBh}%`
+                    : "Tidak bisa dihitung";
+                document.getElementById("resCycleCount").textContent = state.logData.cycleCount !== null
+                    ? `${state.logData.cycleCount}x`
+                    : "Tidak ada di log";
+                document.getElementById("resCapacity").textContent = state.logData.nominalCapacity !== null
+                    ? `${state.logData.nominalCapacity} mAh${state.logData.designCapacity !== null ? ` / ${state.logData.designCapacity} mAh` : ""}`
+                    : "Tidak ada di log";
+                document.getElementById("resIndication").textContent = state.logData.indicationText;
+                document.getElementById("logResultDesc").textContent = state.logData.detailDesc;
+
+                const badge = document.getElementById("logResultBadge");
+                if (state.logData.needsReview) {
+                    badge.textContent = "Perlu Verifikasi";
+                    badge.className = "text-[10px] font-bold font-kalam px-2 py-0.5 rounded-full border border-slate-800 bg-rose-200 text-rose-900";
+                } else {
+                    badge.textContent = "Log Terbaca";
+                    badge.className = "text-[10px] font-bold font-kalam px-2 py-0.5 rounded-full border border-slate-800 bg-emerald-200 text-emerald-900";
+                }
+            }
+
+            function updateEvaluation() {
+                let safeCount = 0;
+                let issueCount = 0;
+                let pendingCount = 0;
+                let keyIssue = false;
+                let earnedWeight = 0;
+                let totalWeight = 0;
+
+                CHECKLIST_ITEMS.forEach(item => {
+                    totalWeight += item.weight;
+                    const val = state.checks[item.id];
+                    if (val === "ok") {
+                        safeCount++;
+                        earnedWeight += item.weight;
+                    } else if (val === "issue") {
+                        issueCount++;
+                        if (item.isKey) keyIssue = true;
+                    } else {
+                        pendingCount++;
+                    }
+                });
+
+                document.getElementById("checkedCountText").textContent = `${safeCount} aman • ${issueCount} minus • ${pendingCount} belum dicek`;
+
+                const battState = document.getElementById("batteryPhysicalState").value;
+                let penalty = 0;
+                // Penggantian dengan komponen genuine dicatat sebagai riwayat, bukan otomatis kerusakan.
+                if (battState === "unknown_part") penalty += 25;
+                if (battState === "drop_panas") penalty += 20;
+                if (battState === "hamil") penalty += 40;
+
+                const rawScore = Math.round((earnedWeight / totalWeight) * 100);
+                const finalScore = Math.max(0, Math.min(100, rawScore - penalty));
+                const allChecksEvaluated = pendingCount === 0;
+
+                document.getElementById("scorePercentDisplay").textContent = `${finalScore}%`;
+                document.getElementById("scoreProgressBar").style.width = `${finalScore}%`;
+
+                const statusBadge = document.getElementById("statusBadgeDisplay");
+                const verdictTitle = document.getElementById("verdictTitle");
+                const verdictDesc = document.getElementById("verdictDesc");
+                const anyEvaluated = safeCount > 0 || issueCount > 0 || state.logData.parsed || battState !== "normal";
+                const severeBattery = battState === "hamil" || battState === "unknown_part" || battState === "drop_panas";
+
+                if (!anyEvaluated) {
+                    statusBadge.textContent = "Belum Dicek";
+                    statusBadge.className = "text-xs font-bold font-kalam px-2.5 py-0.5 rounded-full border border-slate-800 bg-white";
+                    verdictTitle.textContent = "Lakukan cek fisik & baterai";
+                    verdictDesc.textContent = "Nilai setiap poin checklist sebagai Aman atau Minus. Item yang belum diperiksa tidak boleh dianggap aman.";
+                } else if (!allChecksEvaluated) {
+                    statusBadge.textContent = "Pemeriksaan Belum Lengkap";
+                    statusBadge.className = "text-xs font-bold font-kalam px-2.5 py-0.5 rounded-full border border-slate-800 bg-amber-200 text-amber-900";
+                    verdictTitle.textContent = "Lanjutkan pemeriksaan";
+                    verdictDesc.textContent = `${pendingCount} poin belum diperiksa. Skor sementara tidak dapat dijadikan keputusan kelayakan transaksi.`;
+                } else if (keyIssue || severeBattery || state.logData.needsReview || finalScore < 50) {
+                    statusBadge.textContent = "Risiko / Perlu Verifikasi";
+                    statusBadge.className = "text-xs font-bold font-kalam px-2.5 py-0.5 rounded-full border border-slate-800 bg-rose-200 text-rose-900";
+                    verdictTitle.textContent = "Jangan buru-buru transaksi";
+                    verdictDesc.textContent = "Ada minus pada komponen penting, kondisi baterai yang perlu perhatian, atau data log yang tidak selaras. Minta pemeriksaan lanjutan dan pertimbangkan untuk menunda pembelian.";
+                } else if (finalScore >= 80) {
+                    statusBadge.textContent = "Relatif Baik";
+                    statusBadge.className = "text-xs font-bold font-kalam px-2.5 py-0.5 rounded-full border border-slate-800 bg-emerald-200 text-emerald-900";
+                    verdictTitle.textContent = "Hasil checklist relatif baik";
+                    verdictDesc.textContent = "Semua item sudah dinilai dan tidak ada minus pada komponen kunci. Ini bukan jaminan HP bebas kerusakan; tetap lakukan tes langsung dan verifikasi akun/IMEI.";
+                } else {
+                    statusBadge.textContent = "Perlu Nego / Cek Lagi";
+                    statusBadge.className = "text-xs font-bold font-kalam px-2.5 py-0.5 rounded-full border border-slate-800 bg-amber-200 text-amber-900";
+                    verdictTitle.textContent = "Pertimbangkan risiko dan harga";
+                    verdictDesc.textContent = "Ada catatan minus. Pastikan harga sepadan dengan kondisi dan periksa bagian yang bermasalah sebelum membayar.";
+                }
+
+                const battLabel = document.getElementById("batteryPhysicalState").selectedOptions[0].text;
+                const declaredRaw = parseInt(document.getElementById("declaredBhInput").value, 10);
+                const declaredText = (!Number.isNaN(declaredRaw) && declaredRaw >= 1 && declaredRaw <= 100) ? `${declaredRaw}%` : "-";
+
+                const lines = [
+                    `=== RINGKASAN CEK UNIT (${state.brand}) ===`,
+                    `Skor checklist: ${finalScore}%${allChecksEvaluated ? "" : " (SEMENTARA)"}`,
+                    `Status: ${statusBadge.textContent}`,
+                    `Status Baterai: ${battLabel}`,
+                    `BH Pengaturan: ${declaredText}`,
+                    `Rasio kapasitas dari log: ${state.logData.parsed && state.logData.calculatedBh !== null ? `~${state.logData.calculatedBh}% (bukan BH resmi)` : "Tidak tersedia"}`,
+                    `CycleCount: ${state.logData.parsed && state.logData.cycleCount !== null ? `${state.logData.cycleCount}x` : "Tidak tersedia"}`,
+                    `Kapasitas tercatat: ${state.logData.parsed && state.logData.nominalCapacity !== null ? `${state.logData.nominalCapacity} mAh` : "Tidak tersedia"}`,
+                    `Catatan log: ${state.logData.indicationText}`,
+                    `Rekomendasi: ${verdictTitle.textContent}`,
+                    "",
+                    "Checklist:"
+                ];
+
+                CHECKLIST_ITEMS.forEach((item, idx) => {
+                    const st = state.checks[item.id];
+                    const labelSt = st === "ok" ? "Aman" : (st === "issue" ? "Minus" : "Belum dicek");
+                    lines.push(`${idx + 1}. ${item.title}: ${labelSt}`);
+                });
+                lines.push("", "Catatan: Hasil ini alat bantu checklist, bukan diagnosis teknisi, verifikasi keaslian, atau bukti baterai dimanipulasi.");
+                document.getElementById("summaryPreviewText").textContent = lines.join("\n");
+            }
+
+            document.getElementById("copyDialBtn").addEventListener("click", () => {
+                const code = document.getElementById("dialCodeDisplay").textContent;
+                copyTextToClipboard(code, `Kode ${code} tersalin.`);
+            });
+
+            document.getElementById("declaredBhInput").addEventListener("input", () => {
+                parseAnalyticsLogText(document.getElementById("logTextarea").value);
+            });
+
+            document.getElementById("batteryPhysicalState").addEventListener("change", updateEvaluation);
+
+            document.getElementById("parseLogBtn").addEventListener("click", () => {
+                parseAnalyticsLogText(document.getElementById("logTextarea").value);
+            });
+
+            document.getElementById("logTextarea").addEventListener("input", () => {
+                if (document.getElementById("logTextarea").value.trim().length > 10) {
+                    parseAnalyticsLogText(document.getElementById("logTextarea").value);
+                } else {
+                    parseAnalyticsLogText("");
+                }
+            });
+
+            document.getElementById("logFileInput").addEventListener("change", (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast("File terlalu besar. Maksimal 5 MB.");
+                    e.target.value = "";
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onerror = () => showToast("File gagal dibaca. Coba file teks Analytics lain.");
+                reader.onload = (ev) => {
+                    const text = ev.target?.result || "";
+                    document.getElementById("logTextarea").value = text;
+                    parseAnalyticsLogText(text);
+                    showToast("File log berhasil dimuat.");
+                };
+                reader.readAsText(file);
+            });
+
+            document.getElementById("copySummaryBtn").addEventListener("click", () => {
+                const text = document.getElementById("summaryPreviewText").textContent;
+                copyTextToClipboard(text, "Ringkasan hasil cek tersalin!");
+            });
+
+            document.getElementById("resetAllBtn").addEventListener("click", () => {
+                state.brand = "iPhone";
+                CHECKLIST_ITEMS.forEach(item => { state.checks[item.id] = null; });
+                state.logData = {
+                    parsed: false,
+                    cycleCount: null,
+                    nominalCapacity: null,
+                    designCapacity: null,
+                    calculatedBh: null,
+                    needsReview: false,
+                    indicationText: "Masukkan log Analytics untuk membandingkan",
+                    detailDesc: "Rasio kapasitas hanya dapat dihitung jika log memuat kapasitas nominal dan desain. Ini bukan pengukuran Battery Health resmi dan bukan bukti manipulasi."
+                };
+                document.getElementById("declaredBhInput").value = "";
+                document.getElementById("batteryPhysicalState").value = "normal";
+                document.getElementById("logFileInput").value = "";
+                document.getElementById("logTextarea").value = "";
+                renderBrands();
+                renderBrandInfo();
+                renderChecklist();
+                renderLogResults();
+                updateEvaluation();
+                showToast("Catatan direset.");
+            });
+
+            renderBrands();
+            renderBrandInfo();
+            renderChecklist();
+            renderLogResults();
+            updateEvaluation();
+        })();
+    </script>
+</body>
+</html>
